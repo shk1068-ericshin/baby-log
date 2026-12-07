@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>연우 아기수첩</title>
+<style>
+:root{
+  --bg:#faf7f4; --card:#fff; --ink:#2e2724; --sub:#8a7d76;
+  --line:#ebe2db; --accent:#c4705a; --accent-soft:#fbeee9;
+  --ok:#5b8c6e; --warn:#c48a2f; --bad:#b5433a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
+  font-size:15px;line-height:1.5;padding-bottom:40px}
+.wrap{max-width:620px;margin:0 auto;padding:0 14px}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 0 0}
+.topbar a,.topbar button{background:none;border:0;font-family:inherit;font-size:12.5px;
+  color:var(--sub);text-decoration:none;padding:6px 2px;cursor:pointer}
+#status{font-size:11.5px;padding:3px 9px;border-radius:20px;background:#f2f0ee;color:var(--sub)}
+#status.ok{background:#eef3ef;color:var(--ok)}
+#status.busy{background:var(--accent-soft);color:var(--accent)}
+#status.bad{background:#fdf0f0;color:var(--bad)}
+
+header{padding:10px 0 16px;text-align:center}
+header h1{margin:0;font-size:20px;letter-spacing:-.4px}
+header .age{margin-top:6px;color:var(--accent);font-weight:600;font-size:14px}
+header .born{margin-top:2px;color:var(--sub);font-size:12px}
+
+.tabs{display:flex;gap:6px;margin:4px 0 16px}
+.tabs button{flex:1;padding:10px 0;border:1px solid var(--line);background:var(--card);
+  border-radius:10px;font-size:14px;font-weight:600;color:var(--sub);font-family:inherit}
+.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.card h2{margin:0 0 2px;font-size:15px;letter-spacing:-.3px}
+.card p.hint{margin:0 0 12px;font-size:12px;color:var(--sub)}
+.card.setup{border-color:var(--accent);background:var(--accent-soft)}
+
+label.fl{display:block;font-size:12px;color:var(--sub);margin-bottom:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;
+  font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:none;border-color:var(--accent)}
+.btn{width:100%;margin-top:12px;padding:12px;border:0;border-radius:10px;background:var(--accent);
+  color:#fff;font-size:15px;font-weight:600;font-family:inherit}
+.btn[disabled]{opacity:.5}
+.btn.ghost{background:transparent;color:var(--sub);border:1px solid var(--line);font-weight:500;margin-top:8px}
+
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -14px;padding:0 14px}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:13px}
+th{background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:11.5px;
+  padding:8px 6px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+td.date{text-align:left;font-variant-numeric:tabular-nums}
+.diff{display:block;font-size:10.5px;margin-top:1px;color:var(--sub)}
+.diff.up{color:var(--ok)} .diff.down{color:var(--warn)}
+.del{color:#c9bdb6;font-size:16px;cursor:pointer}
+
+.vrow{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.vrow:last-child{border-bottom:0}
+.vrow input[type=checkbox]{width:21px;height:21px;margin:1px 0 0;accent-color:var(--accent);flex:0 0 auto}
+.vinfo{flex:1;min-width:0}
+.vname{font-weight:600;font-size:14px}
+.vwhen{font-size:12px;color:var(--sub);margin-top:1px;display:block}
+.vdate{flex:0 0 auto;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:2px 7px;border-radius:20px;font-size:10.5px;font-weight:700}
+.b-done{background:#eef3ef;color:var(--ok)}
+.b-soon{background:var(--accent-soft);color:var(--accent)}
+.b-late{background:#fdf0f0;color:var(--bad)}
+.b-next{background:#f2f0ee;color:var(--sub)}
+.vrow.done .vname{color:var(--sub);text-decoration:line-through}
+.sec{margin:18px 0 8px;font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.3px}
+details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:600;padding:4px 0}
+.empty{text-align:center;color:var(--sub);font-size:13px;padding:18px 0}
+.note{font-size:11px;color:var(--sub);line-height:1.6;margin-top:10px}
+.err{background:#fdf0f0;color:var(--bad);font-size:12.5px;padding:9px 11px;border-radius:9px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="topbar">
+  <a href="./">← 기록지</a>
+  <span id="status">연결 전</span>
+  <button onclick="toggleSetup()">설정</button>
+</div>
+
+<header>
+  <h1>연우 아기수첩</h1>
+  <div class="age" id="age">—</div>
+  <div class="born">2026. 11. 12. 출생 · 여아</div>
+</header>
+
+<!-- 설정 -->
+<div class="card setup" id="setup" hidden>
+  <h2>연결 설정</h2>
+  <p class="hint">보통은 기록지에 저장된 값을 자동으로 가져옵니다. 안 될 때만 직접 넣어주세요.</p>
+  <label class="fl">웹 앱 URL</label>
+  <input type="url" id="c_url" placeholder="https://script.google.com/macros/s/.../exec">
+  <label class="fl" style="margin-top:10px">비밀번호 (SECRET)</label>
+  <input type="password" id="c_key" placeholder="기록지에서 쓰는 값">
+  <button class="btn" onclick="saveCfg()">저장하고 불러오기</button>
+</div>
+
+<div class="tabs" role="tablist">
+  <button id="t1" role="tab" aria-selected="true" onclick="tab(1)">신체발육</button>
+  <button id="t2" role="tab" aria-selected="false" onclick="tab(2)">예방접종</button>
+</div>
+
+<!-- ================= 신체발육 ================= -->
+<section id="p1">
+  <div class="card">
+    <h2>측정 기록 추가</h2>
+    <p class="hint">월령은 날짜로 자동 계산됩니다</p>
+    <div id="gerr"></div>
+    <div class="grid">
+      <div><label class="fl">날짜</label><input type="date" id="f_date"></div>
+      <div><label class="fl">영양법</label>
+        <select id="f_feed">
+          <option>분유</option><option>모유</option><option>혼합</option><option>이유식</option>
+        </select>
+      </div>
+      <div><label class="fl">체중 (kg)</label><input type="number" step="0.01" id="f_w" placeholder="3.90"></div>
+      <div><label class="fl">신장 (cm)</label><input type="number" step="0.1" id="f_h" placeholder="53.2"></div>
+      <div><label class="fl">두위 (cm)</label><input type="number" step="0.1" id="f_hc" placeholder="36.0"></div>
+      <div><label class="fl">흉위 (cm)</label><input type="number" step="0.1" id="f_c" placeholder="선택"></div>
+    </div>
+    <button class="btn" id="saveBtn" onclick="addRow()">기록 저장</button>
+  </div>
+
+  <div class="card">
+    <h2>우리아기 신체발육상태</h2>
+    <p class="hint">작은 숫자는 2017 한국 소아 발육 표준치(여아) 대비 차이 — 측정일 기준으로 보정</p>
+    <div class="tblwrap">
+      <table>
+        <thead><tr>
+          <th>날짜</th><th>월령</th><th>체중<br>(kg)</th><th>신장<br>(cm)</th>
+          <th>두위<br>(cm)</th><th>흉위<br>(cm)</th><th>영양법</th><th></th>
+        </tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+    <div id="emptyG" class="empty">아직 기록이 없어요</div>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>2017 한국 소아 발육 표준치 (여아) 펼치기</summary>
+      <div class="tblwrap" style="margin-top:10px">
+        <table>
+          <thead><tr><th>월령</th><th>신장(cm)</th><th>체중(kg)</th><th>머리둘레(cm)</th></tr></thead>
+          <tbody id="stdtb"></tbody>
+        </table>
+      </div>
+      <p class="note">보건복지부 질병관리본부 / 대한소아청소년과학회 · 50 백분위수 기준</p>
+    </details>
+  </div>
+</section>
+
+<!-- ================= 예방접종 ================= -->
+<section id="p2" hidden>
+  <div class="card">
+    <h2>표준예방접종 일정</h2>
+    <p class="hint">연우 생일 기준 권장 시기를 날짜로 환산했어요</p>
+    <div id="verr"></div>
+    <div id="vlist"></div>
+    <button class="btn ghost" onclick="toggleDone()">완료 항목 <span id="dtxt">숨기기</span></button>
+    <p class="note">2023 표준예방접종일정표 (질병관리청 · 대한의사협회 예방접종전문위원회) 기준.
+    실제 접종일은 아이 상태와 병원 안내에 따라 달라질 수 있어요.</p>
+  </div>
+</section>
+
+</div>
+
+<script>
+const BIRTH = new Date(2026,10,12);               // 2026-11-12
+const K_URL='yw_api_url', K_KEY='yw_api_key', K_CACHE='yw_book_cache', K_HIDE='yw_hide';
+
+/* 기록지(baby-log)와 같은 백엔드. 기록지가 bb2.key 에 비밀번호를 저장해 두므로
+   같은 주소에서 열면 따로 입력할 게 없습니다. */
+const API_URL = 'https://script.google.com/macros/s/AKfycbyex2tke_BCOn1orFKyqGUqhA6SCfXsGXbhtU8qCba16d4Urys0poNbhXfBbRhOkeQ_/exec';
+const LOG_KEY = 'bb2.key';   // 기록지가 쓰는 칸
+
+/* ---- 2017 한국 소아 발육 표준치 (여아, 50th) ---- */
+const STD=[[0,49.1,3.2,33.9],[1,53.7,4.2,36.5],[2,57.1,5.1,38.3],[3,59.8,5.8,39.5],
+[4,62.1,6.4,40.6],[5,64.0,6.9,41.5],[6,65.7,7.3,42.2],[7,67.3,7.6,42.8],[8,68.7,7.9,43.4],
+[9,70.1,8.2,43.8],[10,71.5,8.5,44.2],[11,72.8,8.7,44.6],[12,74.0,8.9,44.9],[13,75.2,9.2,45.2],
+[14,76.4,9.4,45.4],[15,77.5,9.6,45.7],[16,78.6,9.8,45.9],[17,79.7,10.0,46.1],[18,80.7,10.2,46.2],
+[19,81.7,10.4,46.4],[20,82.7,10.6,46.6],[21,83.7,10.9,46.7],[22,84.6,11.1,46.9],[23,85.5,11.3,47.0],
+[24,85.7,11.5,47.2]];
+
+/* ---- 표준예방접종 일정 ---- */
+const VACC=[
+ {k:'hepb1', n:'B형간염 1차',          m:0,  w:'출생 시'},
+ {k:'bcg',   n:'결핵 BCG',             m:0,  w:'4주 이내'},
+ {k:'hepb2', n:'B형간염 2차',          m:1,  w:'1개월'},
+ {k:'dtap1', n:'DTaP 1차',             m:2,  w:'2개월'},
+ {k:'ipv1',  n:'폴리오 IPV 1차',       m:2,  w:'2개월'},
+ {k:'hib1',  n:'Hib 1차',              m:2,  w:'2개월'},
+ {k:'pcv1',  n:'폐렴구균 PCV 1차',     m:2,  w:'2개월'},
+ {k:'rv1',   n:'로타바이러스 1차',     m:2,  w:'2개월'},
+ {k:'dtap2', n:'DTaP 2차',             m:4,  w:'4개월'},
+ {k:'ipv2',  n:'폴리오 IPV 2차',       m:4,  w:'4개월'},
+ {k:'hib2',  n:'Hib 2차',              m:4,  w:'4개월'},
+ {k:'pcv2',  n:'폐렴구균 PCV 2차',     m:4,  w:'4개월'},
+ {k:'rv2',   n:'로타바이러스 2차',     m:4,  w:'4개월'},
+ {k:'hepb3', n:'B형간염 3차',          m:6,  w:'6개월'},
+ {k:'dtap3', n:'DTaP 3차',             m:6,  w:'6개월'},
+ {k:'hib3',  n:'Hib 3차',              m:6,  w:'6개월'},
+ {k:'pcv3',  n:'폐렴구균 PCV 3차',     m:6,  w:'6개월'},
+ {k:'rv3',   n:'로타바이러스 3차 (RV5)',m:6, w:'6개월 · RV5 접종 시'},
+ {k:'flu',   n:'인플루엔자',           m:6,  w:'생후 6개월부터 매년'},
+ {k:'ipv3',  n:'폴리오 IPV 3차',       m:6,  w:'6~18개월'},
+ {k:'hib4',  n:'Hib 4차',              m:12, w:'12~15개월'},
+ {k:'pcv4',  n:'폐렴구균 PCV 4차',     m:12, w:'12~15개월'},
+ {k:'mmr1',  n:'MMR 1차',              m:12, w:'12~15개월'},
+ {k:'var',   n:'수두 VAR',             m:12, w:'12~15개월'},
+ {k:'hepa1', n:'A형간염 1차',          m:12, w:'12~23개월'},
+ {k:'je1',   n:'일본뇌염 1차',         m:12, w:'12~23개월'},
+ {k:'je2',   n:'일본뇌염 2차',         m:13, w:'1차 후 1개월'},
+ {k:'dtap4', n:'DTaP 4차',             m:15, w:'15~18개월'},
+ {k:'hepa2', n:'A형간염 2차',          m:18, w:'1차 후 6개월 이상'},
+ {k:'je3',   n:'일본뇌염 3차',         m:24, w:'24~35개월'},
+ {k:'dtap5', n:'DTaP 5차',             m:48, w:'만 4~6세'},
+ {k:'ipv4',  n:'폴리오 IPV 4차',       m:48, w:'만 4~6세'},
+ {k:'mmr2',  n:'MMR 2차',              m:48, w:'만 4~6세'},
+ {k:'je4',   n:'일본뇌염 4차',         m:72, w:'만 6세'}
+];
+
+/* ---- storage ---- */
+const ls = {
+  get(k,d){ try{const v=localStorage.getItem(k); return v===null?d:JSON.parse(v)}catch(e){return d} },
+  set(k,v){ try{localStorage.setItem(k,JSON.stringify(v))}catch(e){} }
+};
+/** 기록지가 저장해 둔 비밀번호를 읽습니다 (문자열이든 JSON이든). */
+function readLogKey(){
+  try{
+    const raw = localStorage.getItem(LOG_KEY);
+    if(!raw) return '';
+    try{ const j = JSON.parse(raw); return typeof j === 'string' ? j : '' }
+    catch(e){ return raw }
+  }catch(e){ return '' }
+}
+/** 주소의 ?k= → 수첩이 저장해 둔 값 → 기록지 값 순으로 찾습니다. */
+function resolveKey(){
+  try{
+    const q = new URLSearchParams(location.search).get('k');
+    if(q && q.trim()) return q.trim();
+  }catch(e){}
+  return ls.get(K_KEY,'') || readLogKey();
+}
+let CFG  = {url: ls.get(K_URL,'') || API_URL, key: resolveKey()};
+let G    = [];            // 성장 기록
+let V    = {};            // 접종 {key: 'YYYY-MM-DD'}
+let HIDE = ls.get(K_HIDE,false);
+
+/* ---- utils ---- */
+const short=d=>`${String(d.getFullYear()).slice(2)}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+const addM=(d,m)=>{const x=new Date(d);x.setMonth(x.getMonth()+m);return x};
+const days=(a,b)=>Math.round((b-a)/864e5);
+const pd=s=>new Date(s+'T00:00:00');
+const today=()=>new Date().toISOString().slice(0,10);
+function monthAge(d){
+  let m=(d.getFullYear()-BIRTH.getFullYear())*12+(d.getMonth()-BIRTH.getMonth());
+  if(d.getDate()<BIRTH.getDate())m--;
+  return Math.max(0,m);
+}
+function ageLabel(){
+  const now=new Date(), dd=days(BIRTH,now), m=monthAge(now);
+  return m<1 ? `생후 ${dd}일 (${Math.floor(dd/7)}주)` : `생후 ${m}개월 ${dd}일째`;
+}
+function stdAt(dateStr){
+  const mf=Math.min(24,Math.max(0,days(BIRTH,pd(dateStr))/30.4375));
+  const lo=Math.min(24,Math.floor(mf)), hi=Math.min(24,lo+1), t=mf-lo;
+  const a=STD[lo], b=STD[hi];
+  return [0,1,2,3].map(i=>+(a[i]+(b[i]-a[i])*t).toFixed(1));
+}
+function setStatus(txt,cls){
+  const el=document.getElementById('status');
+  el.textContent=txt; el.className=cls||'';
+}
+function showErr(id,msg){
+  document.getElementById(id).innerHTML = msg ? `<div class="err">${msg}</div>` : '';
+}
+
+/* ---- API ---- */
+async function api(params){
+  if(!CFG.url||!CFG.key) throw new Error('연결 설정이 비어 있어요. 오른쪽 위 설정을 눌러주세요.');
+  const u=new URL(CFG.url);
+  u.searchParams.set('k',CFG.key);
+  for(const [k,v] of Object.entries(params)){
+    if(v!==undefined&&v!==null&&v!=='') u.searchParams.set(k,v);
+  }
+  const r=await fetch(u.toString(),{method:'GET',redirect:'follow'});
+  if(!r.ok) throw new Error('서버 응답 오류 ('+r.status+')');
+  let j;
+  try{ j=await r.json(); }catch(e){ throw new Error('비밀번호가 틀렸거나 배포 주소가 달라요'); }
+  if(!j.ok) throw new Error(j.error||'서버에서 거절했어요');
+  return j;
+}
+
+async function pull(){
+  if(!CFG.url||!CFG.key){ setStatus('연결 전'); document.getElementById('setup').hidden=false; return }
+  setStatus('불러오는 중','busy');
+  try{
+    const j=await api({api:'book'});
+    G=j.growth||[]; V=j.vaccine||{};
+    ls.set(K_CACHE,{G,V,at:Date.now()});
+    ls.set(K_KEY,CFG.key); ls.set(K_URL,CFG.url);   // 다음부터는 바로 열리게
+    setStatus('연결됨','ok'); showErr('gerr',''); showErr('verr','');
+  }catch(e){
+    setStatus('오프라인','bad');
+    showErr('gerr','불러오지 못했어요 — '+e.message+' (아래는 마지막으로 받아둔 내용입니다)');
+  }
+  renderG(); renderV();
+}
+
+/* ---- 신체발육 ---- */
+async function addRow(){
+  const d=document.getElementById('f_date').value;
+  if(!d){ showErr('gerr','날짜를 입력해주세요'); return }
+  const btn=document.getElementById('saveBtn');
+  btn.disabled=true; btn.textContent='저장 중…'; setStatus('저장 중','busy');
+  try{
+    await api({api:'growthSave', date:d,
+      weight:document.getElementById('f_w').value,
+      height:document.getElementById('f_h').value,
+      head:document.getElementById('f_hc').value,
+      chest:document.getElementById('f_c').value,
+      feed:document.getElementById('f_feed').value});
+    ['f_w','f_h','f_hc','f_c'].forEach(i=>document.getElementById(i).value='');
+    showErr('gerr','');
+    await pull();
+  }catch(e){
+    setStatus('저장 실패','bad');
+    showErr('gerr','저장하지 못했어요 — '+e.message+'. 입력값은 그대로 두었으니 다시 눌러보세요.');
+  }
+  btn.disabled=false; btn.textContent='기록 저장';
+}
+async function delRow(id){
+  if(!confirm('이 기록을 지울까요?'))return;
+  setStatus('삭제 중','busy');
+  try{ await api({api:'growthDel', id}); await pull(); }
+  catch(e){ setStatus('삭제 실패','bad'); showErr('gerr','지우지 못했어요 — '+e.message) }
+}
+function cell(val,ref){
+  if(val===null||val===undefined||val==='') return '<td>–</td>';
+  const diff=(parseFloat(val)-ref).toFixed(1);
+  const cls=diff>0?'up':(diff<0?'down':'');
+  return `<td>${val}<span class="diff ${cls}">표준 ${ref} (${diff>0?'+':''}${diff})</span></td>`;
+}
+function renderG(){
+  const tb=document.getElementById('tb'); tb.innerHTML='';
+  document.getElementById('emptyG').hidden=G.length>0;
+  G.forEach(r=>{
+    const s=stdAt(r.date), dt=pd(r.date), m=monthAge(dt), dd=days(BIRTH,dt);
+    const ml = m<1 ? `${dd}일` : `${m}개월`;
+    tb.insertAdjacentHTML('beforeend',
+      `<tr><td class="date">${short(dt)}</td>
+       <td>${ml}</td>${cell(r.weight,s[2])}${cell(r.height,s[1])}${cell(r.head,s[3])}
+       <td>${r.chest??'–'}</td><td>${r.feed||'–'}</td>
+       <td class="del" onclick="delRow('${r.id}')">×</td></tr>`);
+  });
+}
+
+/* ---- 예방접종 ---- */
+function renderV(){
+  const now=new Date(), box=document.getElementById('vlist');
+  let html='', sec='';
+  VACC.forEach(v=>{
+    const due=addM(BIRTH,v.m), done=!!V[v.k];
+    if(done&&HIDE) return;
+    const dd=days(now,due);
+    let badge,s;
+    if(done){badge='<span class="badge b-done">완료</span>';s='완료'}
+    else if(dd<-14){badge='<span class="badge b-late">확인 필요</span>';s='지남'}
+    else if(dd<=30){badge='<span class="badge b-soon">곧 접종</span>';s='임박'}
+    else{badge='<span class="badge b-next">예정</span>';s='예정'}
+    if(s!==sec){sec=s;html+=`<div class="sec">${{완료:'완료',지남:'지난 일정',임박:'한 달 안',예정:'앞으로'}[s]}</div>`}
+    html+=`<label class="vrow${done?' done':''}">
+      <input type="checkbox" ${done?'checked':''} onchange="mark('${v.k}',this.checked)">
+      <span class="vinfo"><span class="vname">${v.n}</span>
+      <span class="vwhen">${done?('접종 '+V[v.k]):v.w}</span></span>
+      <span class="vdate">${badge}<br>${short(due)}</span></label>`;
+  });
+  box.innerHTML=html||'<div class="empty">표시할 항목이 없어요</div>';
+}
+async function mark(key,on){
+  const prev={...V};
+  if(on)V[key]=today(); else delete V[key];
+  renderV(); setStatus('저장 중','busy');
+  try{
+    await api({api:'vaccSet', key, doneAt: on?today():''});
+    ls.set(K_CACHE,{G,V,at:Date.now()});
+    setStatus('연결됨','ok'); showErr('verr','');
+  }catch(e){
+    V=prev; renderV();
+    setStatus('저장 실패','bad');
+    showErr('verr','저장하지 못했어요 — '+e.message);
+  }
+}
+function toggleDone(){ HIDE=!HIDE; ls.set(K_HIDE,HIDE);
+  document.getElementById('dtxt').textContent=HIDE?'보기':'숨기기'; renderV() }
+
+/* ---- 설정 ---- */
+function toggleSetup(){
+  const el=document.getElementById('setup');
+  el.hidden=!el.hidden;
+  if(!el.hidden){
+    document.getElementById('c_url').value=CFG.url;
+    document.getElementById('c_key').value=CFG.key;
+  }
+}
+async function saveCfg(){
+  CFG.url=document.getElementById('c_url').value.trim();
+  CFG.key=document.getElementById('c_key').value.trim();
+  ls.set(K_URL,CFG.url); ls.set(K_KEY,CFG.key);
+  await pull();
+  if(document.getElementById('status').className==='ok') document.getElementById('setup').hidden=true;
+}
+
+/* ---- tabs & init ---- */
+function tab(n){
+  document.getElementById('p1').hidden=n!==1;
+  document.getElementById('p2').hidden=n!==2;
+  document.getElementById('t1').ariaSelected=n===1;
+  document.getElementById('t2').ariaSelected=n===2;
+}
+document.getElementById('age').textContent=ageLabel();
+document.getElementById('f_date').value=today();
+document.getElementById('dtxt').textContent=HIDE?'보기':'숨기기';
+document.getElementById('stdtb').innerHTML=STD.map(s=>
+  `<tr><td>${s[0]===24?'만 2세':s[0]+'개월'}</td><td>${s[1]}</td><td>${s[2]}</td><td>${s[3]}</td></tr>`).join('');
+
+const cache=ls.get(K_CACHE,null);
+if(cache){ G=cache.G||[]; V=cache.V||{} }
+renderG(); renderV();
+pull();
+</script>
+</body>
+</html>
